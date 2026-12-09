@@ -1,100 +1,39 @@
-/* =============================================================
-   PORTFOLIO SCRIPT.JS
-   Kurt Justin Lacuna — Vanilla JavaScript Enhancements
-   Sections: Smooth Scroll | Mobile Nav | Active Nav |
-             Fade-In Animations | Featured Works | Scroll-to-Top |
-             Demo Reel Autoplay
-   ============================================================= */
+/* PORTFOLIO SCRIPT.JS: Kurt Justin Lacuna
+   Smooth Scroll | Mobile Nav | Active Nav | Fade-In | Demo Reel | Featured Works | Scroll-to-Top
+   You never need to edit this file to add a project. */
 
 document.addEventListener('DOMContentLoaded', () => {
+    const siteHeader = document.querySelector('.site-header');
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    const navLinkItems = document.querySelectorAll('.nav-link');
+    const allSections = document.querySelectorAll('main section[id]');
+    const getHeaderOffset = () => (siteHeader ? siteHeader.offsetHeight : 0);
 
-    /* =========================================================
-       CACHED DOM ELEMENTS
-       Query once, reuse everywhere to avoid repeated lookups.
-       ========================================================= */
-    const siteHeader      = document.querySelector('.site-header');
-    const navToggle       = document.getElementById('navToggle');
-    const navLinks        = document.getElementById('navLinks');
-    const navLinkItems    = document.querySelectorAll('.nav-link');
-    const heroCtaButton   = document.querySelector('.hero-cta-button');
-    const scrollIndicator = document.querySelector('.scroll-indicator');
-    const allSections     = document.querySelectorAll('main section[id]');
-    const workCards       = document.querySelectorAll('.work-card');
-
-    /* Header height is used to offset scroll targets so content
-       isn't hidden behind the sticky navigation bar. */
-    const getHeaderOffset = () => siteHeader ? siteHeader.offsetHeight : 0;
-
-
-    /* =========================================================
-       CUSTOM SMOOTH SCROLL (rAF-based)
-       Native `behavior: 'smooth'` is inconsistent across some
-       browsers (notably older Safari), which can cause an
-       instant "jump" instead of an animation. This custom
-       easing-based scroller guarantees consistent smoothness
-       everywhere, and is reused by nav links, the hero button,
-       the scroll indicator, and the scroll-to-top button.
-       ========================================================= */
-    let activeScrollAnimation = null;
-
-    const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    /* ===== SMOOTH SCROLL ===== */
+    let scrollFrame = null;
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
     const animateScrollTo = (targetY, duration = 700) => {
-        /* Cancel any scroll animation already in progress so
-           rapid clicks don't stack multiple animations. */
-        if (activeScrollAnimation) {
-            cancelAnimationFrame(activeScrollAnimation);
-            activeScrollAnimation = null;
-        }
-
+        cancelAnimationFrame(scrollFrame);
         const startY = window.pageYOffset;
-        const distance = targetY - startY;
         const startTime = performance.now();
-
-        const step = (currentTime) => {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            const easedProgress = easeInOutQuad(progress);
-
-            window.scrollTo(0, startY + distance * easedProgress);
-
-            if (progress < 1) {
-                activeScrollAnimation = requestAnimationFrame(step);
-            } else {
-                activeScrollAnimation = null;
-            }
+        const step = (now) => {
+            const progress = Math.max(0, Math.min((now - startTime) / duration, 1));
+            window.scrollTo(0, startY + (targetY - startY) * ease(progress));
+            if (progress < 1) scrollFrame = requestAnimationFrame(step);
         };
-
-        activeScrollAnimation = requestAnimationFrame(step);
+        scrollFrame = requestAnimationFrame(step);
     };
 
-    /* Scrolls smoothly to a target section, accounting for the
-       sticky header's height so section tops aren't cut off. */
-    const smoothScrollToTarget = (targetSelector) => {
-        const targetElement = document.querySelector(targetSelector);
-        if (!targetElement) return;
-
-        /* Respect any section-specific scroll-margin-top set in CSS,
-           on top of the sticky header offset. */
-        const scrollMarginTop = parseInt(
-            getComputedStyle(targetElement).scrollMarginTop || '0',
-            10
-        );
-
-        const targetPosition = targetElement.getBoundingClientRect().top
-            + window.pageYOffset
-            - getHeaderOffset()
-            - scrollMarginTop;
-
-        animateScrollTo(Math.max(targetPosition, 0));
+    const smoothScrollToTarget = (selector) => {
+        const target = document.querySelector(selector);
+        if (!target) return;
+        const margin = parseInt(getComputedStyle(target).scrollMarginTop || '0', 10);
+        const y = target.getBoundingClientRect().top + window.pageYOffset - getHeaderOffset() - margin;
+        animateScrollTo(Math.max(y, 0));
     };
 
-
-    /* =========================================================
-       1. SMOOTH SCROLLING
-       Nav links, hero CTA, and the scroll indicator all reuse
-       the custom smooth scroll helper above.
-       ========================================================= */
     navLinkItems.forEach((link) => {
         link.addEventListener('click', (event) => {
             const href = link.getAttribute('href');
@@ -105,405 +44,284 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    if (heroCtaButton) {
-        heroCtaButton.addEventListener('click', (event) => {
+    document.querySelectorAll('.hero-cta-button, .scroll-indicator').forEach((el) => {
+        el.addEventListener('click', (event) => {
             event.preventDefault();
             smoothScrollToTarget('#demo-reel');
         });
-    }
-
-    if (scrollIndicator) {
-        scrollIndicator.addEventListener('click', (event) => {
-            event.preventDefault();
-            smoothScrollToTarget('#demo-reel');
-        });
-    }
-
-
-    /* =========================================================
-       2. MOBILE NAVIGATION
-       Toggles the hamburger menu open/closed and closes it
-       automatically once a link is selected.
-       ========================================================= */
-    let isMobileNavOpen = false;
-
-    const toggleMobileNav = () => {
-        isMobileNavOpen = !isMobileNavOpen;
-        navLinks.classList.toggle('is-open', isMobileNavOpen);
-        navToggle.classList.toggle('is-active', isMobileNavOpen);
-        navToggle.setAttribute('aria-expanded', String(isMobileNavOpen));
-    };
-
-    const closeMobileNav = () => {
-        if (!isMobileNavOpen) return;
-        isMobileNavOpen = false;
-        navLinks.classList.remove('is-open');
-        navToggle.classList.remove('is-active');
-        navToggle.setAttribute('aria-expanded', 'false');
-    };
-
-    /* Single listener on the toggle button (no duplicates since
-       this script only runs once on DOMContentLoaded). */
-    if (navToggle && navLinks) {
-        navToggle.addEventListener('click', toggleMobileNav);
-    }
-
-    navLinkItems.forEach((link) => {
-        link.addEventListener('click', closeMobileNav);
     });
 
+    /* ===== MOBILE NAVIGATION ===== */
+    const setMobileNav = (open) => {
+        if (!navToggle || !navLinks) return;
+        navLinks.classList.toggle('is-open', open);
+        navToggle.classList.toggle('is-active', open);
+        navToggle.setAttribute('aria-expanded', String(open));
+    };
+    if (navToggle) {
+        navToggle.addEventListener('click', () => setMobileNav(!navToggle.classList.contains('is-active')));
+    }
+    navLinkItems.forEach((link) => link.addEventListener('click', () => setMobileNav(false)));
 
-    /* =========================================================
-       3. ACTIVE NAVIGATION HIGHLIGHT
-       Recalculated from real section boundaries on scroll
-       instead of Intersection Observer thresholds — this makes
-       sure a link stays highlighted for the FULL time its
-       section is on screen, with no dead zones between
-       sections (which was why highlighting felt broken).
-       Style is applied directly via JS so it doesn't depend on
-       an .is-active-link rule existing in the stylesheet.
-       ========================================================= */
-     let sectionBoundaries = [];
-    let currentActiveSectionId = null;
+    /* ===== ACTIVE NAVIGATION HIGHLIGHT ===== */
+    let bounds = [];
+    let activeId = null;
 
-    /* Recalculate each section's start/end position. Called on
-       load and on resize, since layout (and therefore offsets)
-       can shift when the viewport size changes. */
-    const measureSectionBoundaries = () => {
-        sectionBoundaries = Array.from(allSections).map((section) => ({
-            id: section.id,
-            top: section.getBoundingClientRect().top + window.pageYOffset,
-            bottom: section.getBoundingClientRect().top + window.pageYOffset + section.offsetHeight
-        }));
+    const measureSections = () => {
+        bounds = Array.from(allSections).map((section) => {
+            const top = section.getBoundingClientRect().top + window.pageYOffset;
+            return { id: section.id, top, bottom: top + section.offsetHeight };
+        });
     };
 
-    const setActiveNavLink = (activeId) => {
+    const setActive = (id) => {
+        if (id === activeId) return;
+        activeId = id;
         navLinkItems.forEach((link) => {
-            const isActive = link.getAttribute('href') === `#${activeId}`;
+            const isActive = link.getAttribute('href') === `#${id}`;
             link.style.color = isActive ? 'var(--color-accent)' : '';
             link.style.fontWeight = isActive ? '700' : '';
         });
     };
 
-    /* Determine which section currently occupies the most visible
-       space in the viewport, then only switch to it once it clearly
-       overtakes whichever section is currently marked active. */
-    const updateActiveNavOnScroll = () => {
-        if (sectionBoundaries.length === 0) return;
-
-        const viewportTop = window.pageYOffset + getHeaderOffset();
-        const viewportBottom = window.pageYOffset + window.innerHeight;
-        const viewportHeight = viewportBottom - viewportTop;
-
-        /* Special case: at the very bottom of the page, force the
-           last section (e.g. Contact) to stay highlighted even if
-           it doesn't fill most of the viewport. */
-        const isAtPageBottom = window.innerHeight + window.pageYOffset
-            >= document.documentElement.scrollHeight - 2;
-
-        if (isAtPageBottom) {
-            const lastSectionId = sectionBoundaries[sectionBoundaries.length - 1].id;
-            if (lastSectionId !== currentActiveSectionId) {
-                currentActiveSectionId = lastSectionId;
-                setActiveNavLink(lastSectionId);
-            }
+    const updateActiveNav = () => {
+        if (!bounds.length) return;
+        if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2) {
+            setActive(bounds[bounds.length - 1].id);
             return;
         }
+        const viewTop = window.pageYOffset + getHeaderOffset();
+        const viewBottom = window.pageYOffset + window.innerHeight;
+        const overlap = (s) => Math.max(0, Math.min(s.bottom, viewBottom) - Math.max(s.top, viewTop));
+        const best = bounds.reduce((a, b) => (overlap(b) > overlap(a) ? b : a));
+        if (!overlap(best)) return;
+        const current = bounds.find((s) => s.id === activeId);
+        /* 8% buffer stops the highlight flickering between two sections */
+        if (current && overlap(best) <= overlap(current) + (viewBottom - viewTop) * 0.08) return;
+        setActive(best.id);
+    };
 
-        /* Find the section with the greatest visible overlap
-           within the current viewport (excluding the sticky header). */
-        let bestSection = null;
-        let bestOverlap = 0;
+    /* ===== FADE-IN ANIMATIONS ===== */
+    /* threshold 0 so a very tall Featured Works section can't stay invisible on phones */
+    const fadeObserver = new IntersectionObserver((entries) => {
+        entries.forEach((e) => e.target.classList.toggle('is-visible', e.isIntersecting));
+    }, { threshold: 0, rootMargin: '0px 0px -80px 0px' });
 
-        sectionBoundaries.forEach((section) => {
-            const overlapStart = Math.max(section.top, viewportTop);
-            const overlapEnd = Math.min(section.bottom, viewportBottom);
-            const overlap = Math.max(0, overlapEnd - overlapStart);
+    allSections.forEach((section) => {
+        if (section.id === 'hero') return;
+        section.classList.add('fade-section');
+        fadeObserver.observe(section);
+    });
 
-            if (overlap > bestOverlap) {
-                bestOverlap = overlap;
-                bestSection = section;
-            }
-        });
+    const hero = document.querySelector('.hero-section');
+    if (hero) {
+        hero.classList.add('hero-fade-init');
+        requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-loaded')));
+    }
 
-        if (!bestSection) return;
+    /* ===== DEMO REEL AUTOPLAY =====
+       Plays with sound when half the video is on screen, pauses when scrolled away.
+       If the browser blocks sound, it waits for the visitor to press play (never muted).
+       If the visitor pauses it, it stays paused. */
+    const reel = document.querySelector('.demo-reel-video');
+    if (reel) {
+        reel.playsInline = true; /* stops iPhones forcing full screen */
+        let inView = false;
+        let pausedByViewer = false;
+        reel.addEventListener('pause', () => { if (inView && !reel.ended) pausedByViewer = true; });
+        reel.addEventListener('play', () => { pausedByViewer = false; });
 
-        /* Hysteresis: don't switch away from the currently active
-           section unless the new candidate clearly has more visible
-           space (by a buffer of ~8% of the viewport height). This is
-           what stops the highlight from jumping back and forth when
-           scrolling slightly up or down right at a section boundary. */
-        const currentSection = sectionBoundaries.find(
-            (section) => section.id === currentActiveSectionId
-        );
+        new IntersectionObserver(([entry]) => {
+            inView = entry.intersectionRatio >= 0.5;
+            if (!inView) reel.pause();
+            else if (!pausedByViewer && !reel.ended) reel.play().catch(() => {});
+        }, { threshold: [0, 0.5] }).observe(reel);
+    }
 
-        if (currentSection && currentSection.id !== bestSection.id) {
-            const currentOverlapStart = Math.max(currentSection.top, viewportTop);
-            const currentOverlapEnd = Math.min(currentSection.bottom, viewportBottom);
-            const currentOverlap = Math.max(0, currentOverlapEnd - currentOverlapStart);
+    /* ===== FEATURED WORKS =====
+       data-youtube="..."    long-form YouTube video (URL or video ID)
+       data-short-url="..."  Instagram Reel, TikTok or YouTube Shorts URL
+       data-views="1.2M"     optional
+       data-thumbnail="..."  optional image path, overrides the automatic thumbnail */
 
-            const switchThreshold = viewportHeight * 0.08;
-            if (bestOverlap <= currentOverlap + switchThreshold) {
-                return;
-            }
-        }
-
-        if (bestSection.id !== currentActiveSectionId) {
-            currentActiveSectionId = bestSection.id;
-            setActiveNavLink(bestSection.id);
+    const parseUrl = (value) => {
+        try {
+            const text = value.trim();
+            const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+            return url.protocol === 'https:' || url.protocol === 'http:' ? url : null;
+        } catch {
+            return null;
         }
     };
 
+    const isHost = (url, domain) => url.hostname === domain || url.hostname.endsWith(`.${domain}`);
 
-    /* =========================================================
-       4. FADE-IN ANIMATIONS
-       Sections gently fade and rise into view the first time
-       they cross the viewport. Lightweight, one-time reveal.
-       ========================================================= */
-    const fadeSections = Array.from(allSections).filter(
-        (section) => section.id !== 'hero'
-    );
-
-    fadeSections.forEach((section) => section.classList.add('fade-section'));
-
-    const fadeInObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            entry.target.classList.toggle('is-visible', entry.isIntersecting);
-        });
-    }, {
-        root: null,
-        threshold: 0.15
-    });
-
-    fadeSections.forEach((section) => fadeInObserver.observe(section));
-
-    /* =========================================================
-       HERO ONE-TIME LOAD FADE
-       Plays a subtle fade only on initial page load/refresh.
-       Not tied to the scroll observer, so it never replays when
-       navigating back up to the Hero.
-       ========================================================= */
-    const heroSection = document.querySelector('.hero-section');
-
-    if (heroSection) {
-        heroSection.classList.add('hero-fade-init');
-
-        /* Trigger on next frame so the initial opacity: 0 is
-           painted first, then transitions in. */
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                heroSection.classList.add('is-loaded');
-            });
-        });
-    }
-
-
-    /* =========================================================
-       5. FEATURED WORKS — AUTO THUMBNAILS & PROJECT LINKS
-       Reads the data-youtube attribute on each .work-card (a
-       full YouTube URL, a youtu.be short link, or a bare video
-       ID), extracts the video ID, auto-generates the YouTube
-       thumbnail, and opens the video in a new tab when the card
-       is activated. Works for any number of cards with zero
-       extra HTML/CSS/JS needed per new project.
-       ========================================================= */
-
-    /* Pulls the 11-character YouTube video ID out of any
-       supported input: a full watch URL, a youtu.be short URL,
-       or a bare ID that was typed in directly. */
-    const extractYouTubeVideoId = (rawValue) => {
-        if (!rawValue) return null;
-
-        const trimmedValue = rawValue.trim();
-
-        /* Case 1: already a bare video ID (no slashes, no dots) */
-        const isLikelyBareId = /^[a-zA-Z0-9_-]{6,20}$/.test(trimmedValue);
-        if (isLikelyBareId && !trimmedValue.includes('http')) {
-            return trimmedValue;
+    const getYouTubeId = (value) => {
+        const text = value.trim();
+        if (/^[\w-]{11}$/.test(text)) return text;
+        const url = parseUrl(text);
+        if (!url) return null;
+        let id = null;
+        if (isHost(url, 'youtu.be')) {
+            id = url.pathname.split('/')[1];
+        } else if (isHost(url, 'youtube.com')) {
+            id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/) || [])[1];
         }
+        return /^[\w-]{11}$/.test(id || '') ? id : null;
+    };
 
-        /* Case 2 & 3: full "watch?v=" URLs or "youtu.be/" short URLs */
-        const watchUrlMatch = trimmedValue.match(/[?&]v=([a-zA-Z0-9_-]{6,20})/);
-        if (watchUrlMatch) return watchUrlMatch[1];
-
-        const shortUrlMatch = trimmedValue.match(/youtu\.be\/([a-zA-Z0-9_-]{6,20})/);
-        if (shortUrlMatch) return shortUrlMatch[1];
-
+    /* Returns { platform, link, youtubeId } or null for a bad URL */
+    const readProject = (card) => {
+        const isShort = card.hasAttribute('data-short-url');
+        const source = (isShort ? card.dataset.shortUrl : card.dataset.youtube) || '';
+        const youtubeId = getYouTubeId(source);
+        if (!isShort) {
+            return youtubeId && { platform: 'YouTube', youtubeId, link: `https://www.youtube.com/watch?v=${youtubeId}` };
+        }
+        const url = parseUrl(source);
+        if (!url) return null;
+        if (isHost(url, 'instagram.com') && /\/(reels?|p|tv)\/[\w-]+/.test(url.pathname)) {
+            return { platform: 'Instagram', link: url.href };
+        }
+        if (isHost(url, 'tiktok.com') && url.pathname.length > 1) {
+            return { platform: 'TikTok', link: url.href };
+        }
+        if (youtubeId) return { platform: 'YouTube Shorts', youtubeId, link: url.href };
         return null;
     };
 
-    /* Builds the watch URL used when a card is clicked/activated */
-    const buildYouTubeWatchUrl = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
+    /* Tries each image in turn; shows the placeholder if all of them fail */
+    const showThumbnail = (card, sources) => {
+        const img = card.querySelector('.work-thumbnail');
+        const wrapper = card.querySelector('.work-thumbnail-wrapper');
+        if (!img || !wrapper) return;
+        const queue = sources.filter(Boolean);
 
-    /* Builds the auto-generated thumbnail URL for a given video ID.
-       hqdefault is used because it's guaranteed to exist for every
-       public YouTube video (unlike maxresdefault, which some videos
-       don't have). */
-    const buildYouTubeThumbnailUrl = (videoId) => `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+        const next = () => {
+            const src = queue.shift();
+            wrapper.classList.toggle('is-fallback', !src);
+            img.hidden = !src;
+            if (!src) {
+                img.removeAttribute('src');
+                return;
+            }
+            /* hqdefault has black bars; CSS uses this class to crop them on vertical cards */
+            wrapper.classList.toggle('is-letterboxed', src.endsWith('/hqdefault.jpg'));
+            img.src = src;
+        };
 
-    /* Opens a project's YouTube video in a new browser tab */
-    const openProjectVideo = (videoId) => {
-        window.open(buildYouTubeWatchUrl(videoId), '_blank', 'noopener,noreferrer');
+        img.onerror = next;
+        /* YouTube sends a tiny 120px grey image when a size doesn't exist */
+        img.onload = () => {
+            if (img.src.includes('/maxresdefault.') && img.naturalWidth <= 120) next();
+        };
+        next();
     };
 
-    workCards.forEach((card) => {
-        const youtubeSource = card.dataset.youtube;
-        const videoId = extractYouTubeVideoId(youtubeSource);
+    /* TikTok's public oEmbed endpoint: no key or login needed */
+    const fetchTikTokThumbnail = async (link) => {
+        try {
+            const response = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(link)}`);
+            if (!response.ok) return null;
+            return (await response.json()).thumbnail_url || null;
+        } catch {
+            return null;
+        }
+    };
 
-        /* Auto-fill the thumbnail image from the extracted video ID */
-        const thumbnailImage = card.querySelector('.work-thumbnail');
-        if (videoId && thumbnailImage) {
-            thumbnailImage.src = buildYouTubeThumbnailUrl(videoId);
+    document.querySelectorAll('.work-card').forEach((card) => {
+        const project = readProject(card);
+        const titleElement = card.querySelector('.work-title');
+        const title = titleElement ? titleElement.textContent.trim() : 'project';
+        const isShort = card.hasAttribute('data-short-url');
+        const custom = card.dataset.thumbnail;
+        const img = card.querySelector('.work-thumbnail');
+        const wrapper = card.querySelector('.work-thumbnail-wrapper');
+        if (img) img.alt = `${title} thumbnail`;
 
-            /* Fall back to the alt text already on the .work-title
-               heading so alt text stays accurate without manual entry */
-            const cardTitle = card.querySelector('.work-title');
-            if (cardTitle) {
-                thumbnailImage.alt = `${cardTitle.textContent.trim()} thumbnail`;
-            }
+        const platformElement = card.querySelector('.work-platform');
+        if (platformElement) platformElement.textContent = project ? project.platform : '';
+        if (wrapper) wrapper.dataset.label = project ? project.platform : 'Video';
+
+        const viewsElement = card.querySelector('.work-views');
+        if (viewsElement) {
+            const views = (card.dataset.views || '').trim();
+            viewsElement.textContent = views ? `${views} views` : '';
         }
 
-        /* Prepare cards for future modal functionality (kept from
-           the existing hover/focus interaction behavior) */
-        const activateCard = () => card.classList.add('is-active-card');
-        const deactivateCard = () => card.classList.remove('is-active-card');
+        if (project && project.youtubeId) {
+            const base = `https://img.youtube.com/vi/${project.youtubeId}`;
+            showThumbnail(card, [custom, isShort && `${base}/maxresdefault.jpg`, `${base}/hqdefault.jpg`]);
+        } else {
+            showThumbnail(card, [custom]);
+            if (!custom && project && project.platform === 'TikTok') {
+                fetchTikTokThumbnail(project.link).then((src) => src && showThumbnail(card, [src]));
+            }
+            /* Instagram's oEmbed no longer returns thumbnails, so it keeps the placeholder */
+        }
 
-        card.addEventListener('mouseenter', activateCard);
-        card.addEventListener('mouseleave', deactivateCard);
-        card.addEventListener('focus', activateCard);
-        card.addEventListener('blur', deactivateCard);
+        if (!project) {
+            console.warn(`Check the video URL for "${title}"`);
+            card.removeAttribute('tabindex');
+            card.removeAttribute('role');
+            return;
+        }
 
-        /* Click opens the project's YouTube video in a new tab */
-        card.addEventListener('click', () => {
-            if (videoId) openProjectVideo(videoId);
-        });
+        card.style.cursor = 'pointer';
+        card.setAttribute('aria-label', `Watch ${title} on ${project.platform}`);
 
-        /* Keyboard users (Enter/Space) get the same behavior */
+        const open = () => window.open(project.link, '_blank', 'noopener,noreferrer');
+        const setHover = (on) => () => card.classList.toggle('is-active-card', on);
+        card.addEventListener('mouseenter', setHover(true));
+        card.addEventListener('mouseleave', setHover(false));
+        card.addEventListener('focus', setHover(true));
+        card.addEventListener('blur', setHover(false));
+        card.addEventListener('click', open);
         card.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                activateCard();
-                if (videoId) openProjectVideo(videoId);
+                open();
             }
         });
     });
 
-
-    /* =========================================================
-       6. SCROLL-TO-TOP BUTTON
-       Created dynamically (HTML markup stays untouched), shown
-       after scrolling ~500px. Uses the custom smooth scroll
-       helper so it animates back to the Hero instead of jumping.
-       ========================================================= */
-    const scrollToTopButton = document.createElement('button');
-    scrollToTopButton.setAttribute('type', 'button');
-    scrollToTopButton.setAttribute('aria-label', 'Scroll back to top');
-    scrollToTopButton.classList.add('scroll-to-top-button');
-    scrollToTopButton.innerHTML = '&#8593;';
-
-    Object.assign(scrollToTopButton.style, {
-        position: 'fixed',
-        bottom: '2rem',
-        right: '2rem',
-        width: '44px',
-        height: '44px',
-        borderRadius: '50%',
-        border: 'none',
-        backgroundColor: '#8B0000',
-        color: '#FFFFFF',
-        fontSize: '1.1rem',
-        cursor: 'pointer',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.14)',
-        opacity: '0',
-        visibility: 'hidden',
-        transform: 'translateY(12px)',
-        transition: 'opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease',
-        zIndex: '999'
+    /* ===== SCROLL-TO-TOP BUTTON ===== */
+    const topButton = document.createElement('button');
+    topButton.type = 'button';
+    topButton.className = 'scroll-to-top-button';
+    topButton.setAttribute('aria-label', 'Scroll back to top');
+    topButton.innerHTML = '&#8593;';
+    Object.assign(topButton.style, {
+        position: 'fixed', bottom: '2rem', right: '2rem', width: '44px', height: '44px',
+        borderRadius: '50%', border: 'none', backgroundColor: '#8B0000', color: '#FFFFFF',
+        fontSize: '1.1rem', cursor: 'pointer', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.14)',
+        opacity: '0', visibility: 'hidden', transform: 'translateY(12px)',
+        transition: 'opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease', zIndex: '999'
     });
+    document.body.appendChild(topButton);
+    topButton.addEventListener('click', () => smoothScrollToTarget('#hero'));
 
-    document.body.appendChild(scrollToTopButton);
-
-    const SCROLL_REVEAL_THRESHOLD = 500;
-
-    const toggleScrollToTopVisibility = () => {
-        const shouldShow = window.scrollY > SCROLL_REVEAL_THRESHOLD;
-        scrollToTopButton.style.opacity = shouldShow ? '1' : '0';
-        scrollToTopButton.style.visibility = shouldShow ? 'visible' : 'hidden';
-        scrollToTopButton.style.transform = shouldShow ? 'translateY(0)' : 'translateY(12px)';
+    const toggleTopButton = () => {
+        const show = window.scrollY > 500;
+        topButton.style.opacity = show ? '1' : '0';
+        topButton.style.visibility = show ? 'visible' : 'hidden';
+        topButton.style.transform = show ? 'translateY(0)' : 'translateY(12px)';
     };
 
-    /* Smoothly animate back to the Hero section on click,
-       instead of an instant jump to the top of the page. */
-    scrollToTopButton.addEventListener('click', () => {
-        smoothScrollToTarget('#hero');
-    });
-
-
-    /* =========================================================
-       SCROLL EVENT HANDLING (SHARED, THROTTLED)
-       A single scroll listener drives both the scroll-to-top
-       button visibility and the active nav highlight, throttled
-       with requestAnimationFrame to avoid unnecessary work.
-       ========================================================= */
-    let isScrollTickScheduled = false;
-
-    const handleScroll = () => {
-        if (isScrollTickScheduled) return;
-        isScrollTickScheduled = true;
-
+    /* ===== SHARED SCROLL / RESIZE HANDLING ===== */
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
         requestAnimationFrame(() => {
-            toggleScrollToTopVisibility();
-            updateActiveNavOnScroll();
-            isScrollTickScheduled = false;
+            toggleTopButton();
+            updateActiveNav();
+            ticking = false;
         });
-    };
+    }, { passive: true });
+    window.addEventListener('resize', measureSections);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', measureSectionBoundaries);
-
-    /* Run once on load in case the page is refreshed mid-scroll */
-    measureSectionBoundaries();
-    toggleScrollToTopVisibility();
-    updateActiveNavOnScroll();
-
-
-    /* =========================================================
-       7. DEMO REEL — AUTOPLAY/PAUSE ON SCROLL INTO VIEW
-       Plays the Demo Reel video automatically once the section
-       is meaningfully in view, and pauses it when scrolled out
-       of view. Resumes from the same timestamp on return instead
-       of restarting, since .pause()/.play() never reset
-       currentTime. Uses Intersection Observer only — no scroll
-       event listener — for performance. Fully independent of the
-       Featured Works YouTube cards, which are unaffected.
-       ========================================================= */
-    const demoReelVideo = document.querySelector('.demo-reel-video');
-
-    if (demoReelVideo) {
-        /* Ensure the video does not autoplay on page load; playback
-           is driven entirely by visibility from here on. */
-        demoReelVideo.pause();
-
-        const demoReelObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    /* .play() resumes from current playback position;
-                       it does not restart the video. */
-                    demoReelVideo.play().catch(() => {
-                        /* Silently ignore browsers that block autoplay
-                           until the user interacts with the page. */
-                    });
-                } else {
-                    demoReelVideo.pause();
-                }
-            });
-        }, {
-            root: null,
-            /* Fires once roughly 50-60% of the section is visible */
-            threshold: 0.55
-        });
-
-        demoReelObserver.observe(document.querySelector('.demo-reel-section'));
-    }
-
+    measureSections();
+    toggleTopButton();
+    updateActiveNav();
 });
