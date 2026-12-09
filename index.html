@@ -5,35 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kurt Lacuna | Video Editing Portfolio</title>
     <meta name="description" content="Portfolio of Kurt Justin Lacuna, a freelance video editor specializing in storytelling, YouTube content, and social media videos.">
-
-    <!-- Google Font: Caveat -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Stylesheet -->
     <link rel="stylesheet" href="assets/css/style.css">
-
-    <!-- Favicon Placeholder -->
     <link rel="icon" type="image/png" href="assets/images/Final Port Logo.gif">
 </head>
 <body>
 
-    <!-- ============================= -->
-    <!-- NAVIGATION SECTION -->
-    <!-- ============================= -->
+    <!-- NAVIGATION -->
     <header class="site-header">
         <nav class="main-nav" aria-label="Primary navigation">
             <a href="#hero" class="nav-logo">
                 <img src="assets/icons/WHITE 2.png" alt="KL Logo" class="nav-logo-img">
             </a>
-
             <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
                 <span class="nav-toggle-bar"></span>
                 <span class="nav-toggle-bar"></span>
                 <span class="nav-toggle-bar"></span>
             </button>
-
             <ul class="nav-links" id="navLinks">
                 <li><a href="#hero" class="nav-link">Home</a></li>
                 <li><a href="#demo-reel" class="nav-link">Demo Reel</a></li>
@@ -48,312 +38,280 @@
 
     <main>
 
-        <!-- ============================= -->
-        <!-- HERO SECTION (BRANDING) -->
-        <!-- ============================= -->
+        <!-- HERO -->
         <section id="hero" class="hero-section">
             <div class="hero-content">
-
-                <!-- Placeholder animated GIF logo -->
                 <div class="hero-logo-wrapper">
                     <img src="assets/images/Portfolio GIF.gif" alt="Kurt Justin Lacuna animated logo" class="hero-logo-gif">
                 </div>
-
                 <a>Explore My Work</a>
             </div>
-
             <a href="#demo-reel" class="scroll-indicator" aria-label="Scroll to Demo Reel">
                 <span class="scroll-arrow">&#8595;</span>
             </a>
         </section>
 
-        <!-- ============================= -->
-        <!-- DEMO REEL SECTION -->
-        <!-- ============================= -->
+        <!-- DEMO REEL -->
         <section id="demo-reel" class="demo-reel-section">
             <h2 class="section-title">Demo Reel</h2>
-
-            <!-- Placeholder for embedded demo reel video -->
             <div class="demo-reel-video-wrapper">
                 <video class="demo-reel-video" controls poster="assets/images/demo-reel-poster-placeholder.jpg">
                     <source src="assets/images/UpdatedDemoReelWebsite.mp4" type="video/mp4">
                     Your browser does not support the video tag.
                 </video>
             </div>
-
             <p class="demo-reel-description">
                 A collection of my best editing work across gaming,
                 storytelling, educational, and short-form content.
             </p>
         </section>
 
-        <!-- ============================= -->
-<!-- FEATURED WORKS SECTION -->
-<!-- ============================= -->
-<section id="featured-works" class="featured-works-section">
-    <h2 class="section-title">Featured Works</h2>
+        <!-- FEATURED WORKS -->
+        <section id="featured-works" class="featured-works-section">
+            <h2 class="section-title">Featured Works</h2>
 
-    <!--
-        HOW TO ADD A NEW PROJECT:
-        1. Duplicate one entire <article class="work-card">...</article> block below.
-        2. Update only these 4 things inside your new card:
-           - data-youtube="VIDEO_ID_OR_FULL_URL"  (accepts a full YouTube URL or just the video ID)
-           - .work-title text
-           - .software-icons  → swap/add <img> tags for the software used on this project
-           - .work-category text
-        3. Leave everything else exactly as-is — the thumbnail image, click behavior,
-           and grid layout are all handled automatically.
-        No CSS or JavaScript edits are needed, no matter how many cards or icons you add.
-    -->
+            <h3 class="works-subtitle">Long-Form Projects</h3>
+            <!--
+                ADD A LONG-FORM PROJECT (horizontal video)
+                1. Copy one whole <article> ... </article> block in THIS grid and paste it here.
+                2. Video URL: change data-youtube="..."
+                3. Title: change the text inside class="work-title"
+                4. Software icon: change the file (CC.svg = CapCut, PR.svg = Premiere, DR.svg = Resolve) and its alt text
+                5. Category: change the text inside class="work-category"
+                The thumbnail loads by itself.
+            -->
+            <div class="works-grid">
 
-    <div class="works-grid">
+                <article class="work-card" data-youtube="https://youtu.be/wXA0z2IL0hg" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">I Won an 1800HP GTR for $100! (The Truth About the Car)</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Automotive</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/dcUsCAxwF-s?si=dQBl7lcIrOf4Ht8M" tabindex="0" role="link" aria-label="Watch Moonton, Ranked Is NOT About Skill Anymore on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Moonton, Ranked Is NOT About Skill Anymore</h3>
-            <div class="software-icons">
-                <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
-            </div>
-            <p class="work-category">Gaming</p>
-        </article>
-        
-        <article class="work-card" data-youtube="https://youtu.be/4Hj5_-ywFjI?si=EQQfLTtBbrWY5p9U" tabindex="0" role="link" aria-label="Watch The Dark System: Bots, AI, and Forced Losses Exposed! on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">The Dark System: Bots, AI, and Forced Losses Exposed!</h3>
-            <div class="software-icons">
-                <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro" class="software-icon-small">
-            </div>
-            <p class="work-category">Gaming</p>
-        </article>
+                <article class="work-card" data-youtube="https://youtu.be/aMvEHURuZZY" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">The Reality of Driving an 1800HP Nissan GTR</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Automotive</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/VxsJfGX_hsI?si=pCCRpesuBwUsewNF" tabindex="0" role="link" aria-label="Watch Stop Losing Your Solo Carry Games! on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Stop Losing Your Solo Carry Games!</h3>
-            <div class="software-icons">
-                <img src="assets/icons/CC.svg" alt="Adobe Premiere Pro" class="software-icon-small">
-            </div>
-            <p class="work-category">Gaming</p>
-        </article>
+                <article class="work-card" data-youtube="https://youtu.be/dcUsCAxwF-s" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">Moonton, Ranked Is NOT About Skill Anymore</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Gaming</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/W0Z4gXr5hrA" tabindex="0" role="link" aria-label="Watch XDeal Cinematic Montage on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">XDeal Cinematic Montage</h3>
-            <div class="software-icons">
-                <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro" class="software-icon-small">
-            </div>
-            <p class="work-category">Photo &amp; Video Edit</p>
-        </article>
+                <article class="work-card" data-youtube="https://youtu.be/4Hj5_-ywFjI" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">The Dark System: Bots, AI, and Forced Losses Exposed!</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Gaming</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/DhIhtGxM5bc" tabindex="0" role="link" aria-label="Watch XDeal Short/Reel on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">XDeal Short/Reel</h3>
-            <div class="software-icons">
-                <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro" class="software-icon-small">
-            </div>
-            <p class="work-category">Motion Edit</p>
-        </article>
+                <article class="work-card" data-youtube="https://youtu.be/VxsJfGX_hsI" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">Stop Losing Your Solo Carry Games!</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Gaming</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/3YKEE3sfD8s" tabindex="0" role="link" aria-label="Watch Antikythera Mechanism Documentary on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Antikythera Mechanism Documentary</h3>
-            <div class="software-icons">
-                <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
-            </div>
-            <p class="work-category">Documentary</p>
-        </article>
+                <article class="work-card" data-youtube="https://youtu.be/W0Z4gXr5hrA" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">XDeal Cinematic Montage</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Photo &amp; Video Edit</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/mphp_jIhLRs" tabindex="0" role="link" aria-label="Watch Creative Video Introduction on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Creative Video Introduction</h3>
-            <div class="software-icons">
-                <img src="assets/icons/CC.svg" alt="CapCut" class="software-icon-small">
-            </div>
-            <p class="work-category">Creative Edit</p>
-        </article>
+                <article class="work-card" data-youtube="https://youtu.be/3YKEE3sfD8s" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">Antikythera Mechanism Documentary</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Documentary</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/bnCMCqmkhzI" tabindex="0" role="link" aria-label="Watch Labyu Letter 2023 on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Labyu Letter 2023</h3>
-            <div class="software-icons">
-                <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro" class="software-icon-small">
-            </div>
-            <p class="work-category">Short-film</p>
-        </article>
+                <article class="work-card" data-youtube="https://youtu.be/bnCMCqmkhzI" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">Labyu Letter 2023</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Short-film</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/GulvXeEvM34" tabindex="0" role="link" aria-label="Watch Letran SHS 2023 Promotional Video on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Letran SHS 2023 Promotional Video</h3>
-            <div class="software-icons">
-                <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro" class="software-icon-small">
-            </div>
-            <p class="work-category">Promo Video</p>
-        </article>
-        
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/I_fMKxrBtHE" tabindex="0" role="link" aria-label="Watch Talking Head Ad on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Talking Head Ad</h3>
-            <div class="software-icons">
-                <img src="assets/icons/CC.svg" alt="CapCut" class="software-icon-small">
-            </div>
-            <p class="work-category">Talking Head</p>
-        </article>
-        
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/4649hiaTtN4" tabindex="0" role="link" aria-label="Watch City Pulse on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">City Pulse</h3>
-            <div class="software-icons">
-                <img src="assets/icons/DR.svg" alt="Davinci Resolve" class="software-icon-small">
-            </div>
-            <p class="work-category">Cinematography</p>
-        </article>
+                <article class="work-card" data-youtube="https://youtu.be/GulvXeEvM34" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">Letran SHS 2023 Promotional Video</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Promo Video</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/AuhKilF742E" tabindex="0" role="link" aria-label="Watch ASMR Side Wrap on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">ASMR Side Wrap</h3>
-            <div class="software-icons">
-                <img src="assets/icons/PR.svg" alt="Premiere Pro" class="software-icon-small">
-            </div>
-            <p class="work-category">Automotive</p>
-        </article>
+                <article class="work-card" data-youtube="https://youtu.be/4649hiaTtN4" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">City Pulse</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/DR.svg" alt="Davinci Resolve" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Cinematography</p>
+                </article>
 
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/j3z0gM6c548" tabindex="0" role="link" aria-label="Watch Porsche Hood Wrap on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Porsche Hood Wrap</h3>
-            <div class="software-icons">
-                <img src="assets/icons/PR.svg" alt="Premiere Pro" class="software-icon-small">
-            </div>
-            <p class="work-category">Automotive</p>
-        </article>
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/MISbBm7ngVE" tabindex="0" role="link" aria-label="Watch YT Brand Tier List on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">YT Brand Tier List</h3>
-            <div class="software-icons">
-                <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
-            </div>
-            <p class="work-category">Motion Graphics</p>
-        </article>
-         <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/SToQHX-3hp8" tabindex="0" role="link" aria-label="Watch Ahead Of Time on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Ahead Of Time</h3>
-            <div class="software-icons">
-                <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
-            </div>
-            <p class="work-category">Short-Film</p>
-        </article>
-        <!-- ====================================== -->
-        <!-- Duplicate this card to add a new project -->
-        <!-- ====================================== -->
-        <article class="work-card" data-youtube="https://youtu.be/yMNh0KkAzLw" tabindex="0" role="link" aria-label="Watch Stolen Innocence on YouTube">
-            <div class="work-thumbnail-wrapper">
-                <img src="" alt="" class="work-thumbnail" loading="lazy">
-                <span class="work-play-icon">&#9658;</span>
-            </div>
-            <h3 class="work-title">Stolen Innocence</h3>
-            <div class="software-icons">
-                <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
-            </div>
-            <p class="work-category">Short-Film</p>
-        </article>
-    </div>
-</section>
-      
+                <article class="work-card" data-youtube="https://youtu.be/MISbBm7ngVE" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">YT Brand Tier List</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Motion Graphics</p>
+                </article>
 
-        <!-- ============================= -->
-        <!-- ABOUT ME SECTION -->
-        <!-- ============================= -->
+                <article class="work-card" data-youtube="https://youtu.be/yMNh0KkAzLw" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">Stolen Innocence</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="Capcut" class="software-icon-small">
+                    </div>
+                    <p class="work-category">Short-Film</p>
+                </article>
+            </div>
+
+            <h3 class="works-subtitle">Short-Form Projects</h3>
+            <!--
+                ADD A SHORT-FORM PROJECT (Reel, TikTok or YouTube Short)
+                1. Copy one whole <article> ... </article> block in THIS grid and paste it here.
+                2. Video URL: change data-short-url="..." (paste the full link; the platform is detected)
+                3. Title, software icon and category: same as long-form
+                4. Views (optional): data-views="1.2M" shows "1.2M views". Leave "" to hide.
+                Thumbnails: automatic for YouTube Shorts and attempted for TikTok.
+                Instagram shows a placeholder. Optional: add data-thumbnail="assets/images/name.jpg"
+                to use your own image (remove it when you copy that card for another video).
+            -->
+            <div class="works-grid shorts-grid">
+
+                <article class="work-card" data-short-url="https://youtube.com/shorts/snIZcM7doZI?si=N13kUH385qMHik6q" data-views="" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">Car Meet Pull Up in the GT-R</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="CapCut" class="software-icon-small">
+                    </div>
+                    <p class="work-meta"><span class="work-platform"></span><span class="work-views"></span></p>
+                    <p class="work-category">Automotive</p>
+                </article>
+
+                <article class="work-card" data-short-url="https://youtube.com/shorts/SdrkRSmYOBA?si=5ASJNB6Hd2GMZRZB" data-views="" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">POV: You just won an 1800HP GTR</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="CapCut" class="software-icon-small">
+                    </div>
+                    <p class="work-meta"><span class="work-platform"></span><span class="work-views"></span></p>
+                    <p class="work-category">Automotive</p>
+                </article>
+
+                <article class="work-card" data-short-url="https://www.instagram.com/reel/DgNsL2Uhulo/?utm_source=ig_web_copy_link&knvt=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==" data-views="" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">3 things I’d change on my 1800 HP GT-R that I won in a giveaway</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="CapCut" class="software-icon-small">
+                    </div>
+                    <p class="work-meta"><span class="work-platform"></span><span class="work-views"></span></p>
+                    <p class="work-category">Automotive</p>
+                </article>
+
+                <article class="work-card" data-short-url="https://www.instagram.com/reel/DgXbn-TRdK7/?utm_source=ig_web_copy_link&evlk=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==" data-views="" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">BMW Monday bringing the energy ⚡</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="CapCut" class="software-icon-small">
+                    </div>
+                    <p class="work-meta"><span class="work-platform"></span><span class="work-views"></span></p>
+                    <p class="work-category">Automotive</p>
+                </article>
+
+                <article class="work-card" data-short-url="https://www.instagram.com/reel/DgIcAKJxLKx/?utm_source=ig_web_copy_link&cnvx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==" data-views="" tabindex="0" role="link">
+                    <div class="work-thumbnail-wrapper">
+                        <img src="" alt="" class="work-thumbnail" loading="lazy">
+                        <span class="work-play-icon">&#9658;</span>
+                    </div>
+                    <h3 class="work-title">He wasn't expecting that answer😳😂</h3>
+                    <div class="software-icons">
+                        <img src="assets/icons/CC.svg" alt="CapCut" class="software-icon-small">
+                    </div>
+                    <p class="work-meta"><span class="work-platform"></span><span class="work-views"></span></p>
+                    <p class="work-category">Automotive</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ABOUT ME -->
         <section id="about" class="about-section">
             <div class="about-image-wrapper">
-                <!-- Placeholder portrait image -->
                 <img src="assets/images/KJL-3.jpg" alt="Portrait of Kurt Justin Lacuna" class="about-image">
             </div>
-
             <div class="about-content">
                 <p class="about-eyebrow">About Me</p>
                 <h2 class="about-name">Kurt Justin Lacuna</h2>
@@ -364,7 +322,6 @@
                     different industries, delivering edits that combine
                     creativity, strong pacing, and attention to detail.
                 </p>
-
                 <ul class="about-highlights">
                     <li class="about-highlight-item">
                         <span class="highlight-icon" aria-hidden="true">&#128205;</span>
@@ -376,117 +333,96 @@
                     </li>
                     <li class="about-highlight-item">
                         <span class="highlight-icon" aria-hidden="true">&#127916;</span>
-                        Current Video Editor for Zex (MLBB Creator), Niño Tolentino (Automotive Creator) and Kurtis Goines (Automotive Creator)
+                        Current Video Editor for Kurtis Goines (Automotive Creator) and Zex (MLBB Creator)
                     </li>
                     <li class="about-highlight-item">
-                        <span class="highlight-icon" aria-hidden="true">&#128248;</span>
-                        Former Photographer
+                        <span class="highlight-icon" aria-hidden="true">&#127902;</span>
+                        Former Video Editor for Niño Tolentino (Automotive Creator)
+                    </li>
+                    <li class="about-highlight-item">
+                        <span class="highlight-icon" aria-hidden="true">&#128200;</span>
+                    2M+ Views Generated Across Client Projects
                     </li>
                 </ul>
             </div>
         </section>
 
-        <!-- ============================= -->
-        <!-- SERVICES SECTION -->
-        <!-- ============================= -->
+        <!-- SERVICES -->
         <section id="services" class="services-section">
             <h2 class="section-title">Services</h2>
-
             <div class="services-grid">
-
                 <div class="service-card">
                     <span class="service-icon" aria-hidden="true">&#127916;</span>
                     <h3 class="service-title">Long-Form Videos</h3>
                 </div>
-
                 <div class="service-card">
                     <span class="service-icon" aria-hidden="true">&#127918;</span>
                     <h3 class="service-title">Gaming Videos</h3>
                 </div>
-
                 <div class="service-card">
                     <span class="service-icon" aria-hidden="true">&#128100;</span>
                     <h3 class="service-title">Talking Heads</h3>
                 </div>
-
                 <div class="service-card">
                     <span class="service-icon" aria-hidden="true">&#128249;</span>
                     <h3 class="service-title">Reels / Shorts</h3>
                 </div>
-
             </div>
         </section>
 
-        <!-- ============================= -->
-        <!-- SOFTWARE SECTION -->
-        <!-- ============================= -->
+        <!-- SOFTWARE -->
         <section id="software" class="software-section">
             <h2 class="section-title">Softwares</h2>
-
             <div class="software-grid">
-
                 <div class="software-item">
                     <img src="assets/icons/PR.svg" alt="Adobe Premiere Pro icon" class="software-icon">
                     <p class="software-name">Adobe Premiere Pro</p>
                 </div>
-
                 <div class="software-item">
                     <img src="assets/icons/DR.svg" alt="DaVinci Resolve Studio icon" class="software-icon">
                     <p class="software-name">DaVinci Resolve Studio</p>
                 </div>
-
                 <div class="software-item">
                     <img src="assets/icons/CC.svg" alt="Capcut Pro icon" class="software-icon">
                     <p class="software-name">Capcut Pro</p>
                 </div>
-
             </div>
         </section>
 
-        <!-- ============================= -->
-        <!-- CONTACT SECTION -->
-        <!-- ============================= -->
-<section id="contact" class="contact-section">
-    <div class="contact-grid">
-
-        <!-- LEFT COLUMN: heading, subtitle, contact info -->
-        <div class="contact-info-column">
-            <h2 class="section-title">Contact Me</h2>
-            <p class="contact-subtitle">Interested in working together?</p>
-
-            <ul class="contact-list">
-    <li class="contact-item">
-        <img src="assets/icons/EMAIL.svg" alt="Email" class="contact-icon-img">
-        <a href="https://forms.gle/9RhpibQzKsHvhhyS9" class="contact-link" target="_blank" rel="noopener noreferrer">Work With Me</a>
-    </li>
-    <li class="contact-item">
-        <img src="assets/icons/FB.svg" alt="Facebook" class="contact-icon-img">
-        <a href="https://www.facebook.com/KurtLacuna23" class="contact-link" target="_blank" rel="noopener noreferrer">Kurt Lacuna</a>
-    </li>
-    <li class="contact-item">
-        <img src="assets/icons/DC.svg" alt="Discord" class="contact-icon-img">
-        <a href="https://discordapp.com/users/731114046039916585" class="contact-link" target="_blank" rel="noopener noreferrer">Kreozzz#4437</a>
-    </li>
-    <li class="contact-item">
-        <img src="assets/icons/IG.svg" alt="Instagram" class="contact-icon-img">
-        <a href="https://www.instagram.com/kurt_kreoz/" class="contact-link" target="_blank" rel="noopener noreferrer">@kurt_kreoz</a>
-    </li>
-</ul>
-        </div>
-
-        <!-- RIGHT COLUMN: branding logo -->
-        <div class="contact-branding-column">
-            <img src="assets/icons/WHITE BANNER 2.png" alt="Kurt Lacuna branding logo" class="contact-branding-logo">
-        </div>
-
-    </div>
-</section>
+        <!-- CONTACT -->
+        <section id="contact" class="contact-section">
+            <div class="contact-grid">
+                <div class="contact-info-column">
+                    <h2 class="section-title">Contact Me</h2>
+                    <p class="contact-subtitle">Interested in working together?</p>
+                    <ul class="contact-list">
+                    <li class="contact-item">
+                        <img src="assets/icons/EMAIL.svg" alt="Email" class="contact-icon-img">
+                        <a href="https://forms.gle/9RhpibQzKsHvhhyS9" class="contact-link" target="_blank" rel="noopener noreferrer">Work With Me</a>
+                    </li>
+                    <li class="contact-item">
+                        <img src="assets/icons/FB.svg" alt="Facebook" class="contact-icon-img">
+                        <a href="https://www.facebook.com/KurtLacuna23" class="contact-link" target="_blank" rel="noopener noreferrer">Kurt Lacuna</a>
+                    </li>
+                    <li class="contact-item">
+                        <img src="assets/icons/DC.svg" alt="Discord" class="contact-icon-img">
+                        <a href="https://discordapp.com/users/731114046039916585" class="contact-link" target="_blank" rel="noopener noreferrer">Kreozzz#4437</a>
+                    </li>
+                    <li class="contact-item">
+                        <img src="assets/icons/IG.svg" alt="Instagram" class="contact-icon-img">
+                        <a href="https://www.instagram.com/kurt_kreoz/" class="contact-link" target="_blank" rel="noopener noreferrer">@kurt_kreoz</a>
+                    </li>
+                    </ul>
+                </div>
+                <div class="contact-branding-column">
+                    <img src="assets/icons/WHITE BANNER 2.png" alt="Kurt Lacuna branding logo" class="contact-branding-logo">
+                </div>
+            </div>
+        </section>
 
     </main>
 
-    <!-- ============================= -->
-    <!-- FOOTER SECTION -->
-    <!-- ============================= -->
+    <!-- FOOTER -->
     <footer class="site-footer">
         <div class="footer-logo">
             <p class="footer-logo-text">Kurt Lacuna</p>
@@ -494,7 +430,6 @@
         <p class="footer-copyright">By Kurt Justin Lacuna &copy; 2026 All Rights Reserved.</p>
     </footer>
 
-    <!-- JavaScript -->
     <script src="assets/js/script.js"></script>
 </body>
 </html>
