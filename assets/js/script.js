@@ -1,140 +1,143 @@
 /* PORTFOLIO SCRIPT.JS: Kurt Justin Lacuna
-   Smooth Scroll | Mobile Nav | Active Nav | Fade-In | Demo Reel | Featured Works | Scroll-to-Top
+   Mobile Nav | Active Nav | Demo Reel | Featured Works | Scroll-to-Top
    You never need to edit this file to add a project. */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const siteHeader = document.querySelector('.site-header');
-    const navToggle = document.getElementById('navToggle');
-    const navLinks = document.getElementById('navLinks');
-    const navLinkItems = document.querySelectorAll('.nav-link');
-    const allSections = document.querySelectorAll('main section[id]');
-    const getHeaderOffset = () => (siteHeader ? siteHeader.offsetHeight : 0);
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-    /* ===== SMOOTH SCROLL ===== */
-    let scrollFrame = null;
+    /* Shared state for smooth scrolling and the active nav highlight */
+    let scrollFrame = null;   /* id of the running glide animation, or null */
+    let navLocked = false;    /* true while a glide runs, so the highlight doesn't flicker through every section on the way */
+    let onGlideEnd = () => {}; /* hook: the Demo Reel uses it to start playing only after a glide finishes */
+    const isAtBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+    /* ===== SMOOTH SCROLL =====
+       Every link that points to a #section glides there and stops exactly
+       under the sticky header, so the section's top edge (like the black
+       Demo Reel band) is the first thing you see. */
+    const header = $('.site-header');
+    /* Same glide as the older version of this site: fixed 0.7s, gentle quadratic ease in-out */
     const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-    const animateScrollTo = (targetY, duration = 700) => {
-        cancelAnimationFrame(scrollFrame);
+    const targetPosition = (target) => {
+        const margin = parseInt(getComputedStyle(target).scrollMarginTop || '0', 10) || 0;
+        return Math.max(target.getBoundingClientRect().top + window.pageYOffset - (header ? header.offsetHeight : 0) - margin, 0);
+    };
+
+    const scrollToTarget = (target, duration = 700) => {
+        if (scrollFrame !== null) cancelAnimationFrame(scrollFrame);
+        navLocked = true;
+        setActive(target.id); /* highlight the destination right away */
+
         const startY = window.pageYOffset;
+        const endY = targetPosition(target);
         const startTime = performance.now();
         const step = (now) => {
             const progress = Math.max(0, Math.min((now - startTime) / duration, 1));
-            window.scrollTo(0, startY + (targetY - startY) * ease(progress));
-            if (progress < 1) scrollFrame = requestAnimationFrame(step);
+            window.scrollTo(0, startY + (endY - startY) * ease(progress));
+            if (progress < 1) {
+                scrollFrame = requestAnimationFrame(step);
+            } else {
+                scrollFrame = null;
+                navLocked = false;
+                onGlideEnd();
+            }
         };
         scrollFrame = requestAnimationFrame(step);
     };
 
-    const smoothScrollToTarget = (selector) => {
-        const target = document.querySelector(selector);
-        if (!target) return;
-        const margin = parseInt(getComputedStyle(target).scrollMarginTop || '0', 10);
-        const y = target.getBoundingClientRect().top + window.pageYOffset - getHeaderOffset() - margin;
-        animateScrollTo(Math.max(y, 0));
+    /* Stop the glide if the visitor takes over (wheel, touch, scrollbar drag or scroll keys),
+       then re-sync the highlight to wherever they are */
+    const stopGlide = () => {
+        if (scrollFrame === null) return;
+        cancelAnimationFrame(scrollFrame);
+        scrollFrame = null;
+        navLocked = false;
+        syncActive();
+        onGlideEnd();
     };
+    const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+    ['wheel', 'touchstart', 'mousedown'].forEach((type) =>
+        window.addEventListener(type, stopGlide, { passive: true }));
+    window.addEventListener('keydown', (event) => { if (scrollKeys.has(event.key)) stopGlide(); }, { passive: true });
 
-    navLinkItems.forEach((link) => {
+    $$('a[href^="#"]').forEach((link) => {
         link.addEventListener('click', (event) => {
-            const href = link.getAttribute('href');
-            if (href && href.startsWith('#')) {
-                event.preventDefault();
-                smoothScrollToTarget(href);
-            }
-        });
-    });
-
-    document.querySelectorAll('.hero-cta-button, .scroll-indicator').forEach((el) => {
-        el.addEventListener('click', (event) => {
+            const target = document.getElementById(link.getAttribute('href').slice(1));
+            if (!target) return;
             event.preventDefault();
-            smoothScrollToTarget('#demo-reel');
+            scrollToTarget(target);
         });
     });
 
     /* ===== MOBILE NAVIGATION ===== */
-    const setMobileNav = (open) => {
-        if (!navToggle || !navLinks) return;
+    const navToggle = $('#navToggle');
+    const navLinks = $('#navLinks');
+    const setNav = (open) => {
         navLinks.classList.toggle('is-open', open);
         navToggle.classList.toggle('is-active', open);
         navToggle.setAttribute('aria-expanded', String(open));
     };
-    if (navToggle) {
-        navToggle.addEventListener('click', () => setMobileNav(!navToggle.classList.contains('is-active')));
-    }
-    navLinkItems.forEach((link) => link.addEventListener('click', () => setMobileNav(false)));
+    navToggle.addEventListener('click', () => setNav(!navLinks.classList.contains('is-open')));
+    $$('.nav-link').forEach((link) => link.addEventListener('click', () => setNav(false)));
 
-    /* ===== ACTIVE NAVIGATION HIGHLIGHT ===== */
-    let bounds = [];
-    let activeId = null;
-
-    const measureSections = () => {
-        bounds = Array.from(allSections).map((section) => {
-            const top = section.getBoundingClientRect().top + window.pageYOffset;
-            return { id: section.id, top, bottom: top + section.offsetHeight };
-        });
-    };
-
-    const setActive = (id) => {
-        if (id === activeId) return;
-        activeId = id;
-        navLinkItems.forEach((link) => {
-            const isActive = link.getAttribute('href') === `#${id}`;
-            link.style.color = isActive ? 'var(--color-accent)' : '';
-            link.style.fontWeight = isActive ? '700' : '';
-        });
-    };
-
-    const updateActiveNav = () => {
-        if (!bounds.length) return;
-        if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2) {
-            setActive(bounds[bounds.length - 1].id);
-            return;
-        }
-        const viewTop = window.pageYOffset + getHeaderOffset();
-        const viewBottom = window.pageYOffset + window.innerHeight;
-        const overlap = (s) => Math.max(0, Math.min(s.bottom, viewBottom) - Math.max(s.top, viewTop));
-        const best = bounds.reduce((a, b) => (overlap(b) > overlap(a) ? b : a));
-        if (!overlap(best)) return;
-        const current = bounds.find((s) => s.id === activeId);
-        /* 8% buffer stops the highlight flickering between two sections */
-        if (current && overlap(best) <= overlap(current) + (viewBottom - viewTop) * 0.08) return;
-        setActive(best.id);
-    };
-
-    /* ===== FADE-IN ANIMATIONS ===== */
-    /* threshold 0 so a very tall Featured Works section can't stay invisible on phones */
-    const fadeObserver = new IntersectionObserver((entries) => {
-        entries.forEach((e) => e.target.classList.toggle('is-visible', e.isIntersecting));
-    }, { threshold: 0, rootMargin: '0px 0px -80px 0px' });
-
-    allSections.forEach((section) => {
-        if (section.id === 'hero') return;
-        section.classList.add('fade-section');
-        fadeObserver.observe(section);
+    /* ===== ACTIVE NAVIGATION HIGHLIGHT =====
+       A nav link covers the section in its href, plus any extra sections listed in
+       data-sections (e.g. "Services & Software" covers both #services and #software). */
+    const navLinkList = $$('.nav-link');
+    const navMap = new Map(); /* section id -> nav link */
+    navLinkList.forEach((link) => {
+        const ids = (link.dataset.sections || link.getAttribute('href').slice(1)).split(/\s+/).filter(Boolean);
+        ids.forEach((id) => navMap.set(id, link));
     });
+    const setActive = (id) => {
+        const current = navMap.get(id);
+        navLinkList.forEach((link) => link.classList.toggle('is-active', link === current));
+    };
 
-    const hero = document.querySelector('.hero-section');
-    if (hero) {
-        hero.classList.add('hero-fade-init');
-        requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-loaded')));
-    }
+    /* Highlight whichever section sits on the same middle line the observer watches */
+    const syncActive = () => {
+        if (isAtBottom()) return setActive('contact');
+        const line = window.innerHeight * 0.475;
+        const current = $$('main section[id]').find((section) => {
+            const rect = section.getBoundingClientRect();
+            return rect.top <= line && rect.bottom > line;
+        });
+        if (current) setActive(current.id);
+    };
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+        if (navLocked) return; /* a glide is running; the destination is already highlighted */
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) setActive(isAtBottom() ? 'contact' : entry.target.id);
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    $$('main section[id]').forEach((section) => sectionObserver.observe(section));
 
     /* ===== DEMO REEL AUTOPLAY =====
        Plays with sound when half the video is on screen, pauses when scrolled away.
        If the browser blocks sound, it waits for the visitor to press play (never muted).
        If the visitor pauses it, it stays paused. */
-    const reel = document.querySelector('.demo-reel-video');
+    const reel = $('.demo-reel-video');
     if (reel) {
-        reel.playsInline = true; /* stops iPhones forcing full screen */
+        reel.playsInline = true;
         let inView = false;
         let pausedByViewer = false;
         reel.addEventListener('pause', () => { if (inView && !reel.ended) pausedByViewer = true; });
         reel.addEventListener('play', () => { pausedByViewer = false; });
 
+        /* Never starts playback in the middle of a nav glide (starting a video can stall the page);
+           it starts right after the glide ends if the reel is on screen. */
+        const tryPlay = () => {
+            if (inView && !navLocked && !pausedByViewer && !reel.ended) reel.play().catch(() => {});
+        };
+        onGlideEnd = tryPlay;
+
         new IntersectionObserver(([entry]) => {
             inView = entry.intersectionRatio >= 0.5;
             if (!inView) reel.pause();
-            else if (!pausedByViewer && !reel.ended) reel.play().catch(() => {});
+            else tryPlay();
         }, { threshold: [0, 0.5] }).observe(reel);
     }
 
@@ -192,9 +195,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* Tries each image in turn; shows the placeholder if all of them fail */
     const showThumbnail = (card, sources) => {
-        const img = card.querySelector('.work-thumbnail');
-        const wrapper = card.querySelector('.work-thumbnail-wrapper');
-        if (!img || !wrapper) return;
+        const img = $('.work-thumbnail', card);
+        const wrapper = $('.work-thumbnail-wrapper', card);
         const queue = sources.filter(Boolean);
 
         const next = () => {
@@ -229,21 +231,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    document.querySelectorAll('.work-card').forEach((card) => {
+    $$('.work-card').forEach((card) => {
         const project = readProject(card);
-        const titleElement = card.querySelector('.work-title');
+        const titleElement = $('.work-title', card);
         const title = titleElement ? titleElement.textContent.trim() : 'project';
         const isShort = card.hasAttribute('data-short-url');
         const custom = card.dataset.thumbnail;
-        const img = card.querySelector('.work-thumbnail');
-        const wrapper = card.querySelector('.work-thumbnail-wrapper');
-        if (img) img.alt = `${title} thumbnail`;
 
-        const platformElement = card.querySelector('.work-platform');
+        /* Build the thumbnail box and play button so the HTML stays short */
+        const wrapper = document.createElement('div');
+        wrapper.className = 'work-thumbnail-wrapper';
+        wrapper.dataset.label = project ? project.platform : 'Video';
+        wrapper.innerHTML = `<img class="work-thumbnail" alt="${title.replace(/"/g, '&quot;')} thumbnail" loading="lazy"><span class="work-play-icon" aria-hidden="true">&#9658;</span>`;
+        card.prepend(wrapper);
+
+        const platformElement = $('.work-platform', card);
         if (platformElement) platformElement.textContent = project ? project.platform : '';
-        if (wrapper) wrapper.dataset.label = project ? project.platform : 'Video';
 
-        const viewsElement = card.querySelector('.work-views');
+        const viewsElement = $('.work-views', card);
         if (viewsElement) {
             const views = (card.dataset.views || '').trim();
             viewsElement.textContent = views ? `${views} views` : '';
@@ -267,15 +272,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        card.style.cursor = 'pointer';
         card.setAttribute('aria-label', `Watch ${title} on ${project.platform}`);
-
         const open = () => window.open(project.link, '_blank', 'noopener,noreferrer');
-        const setHover = (on) => () => card.classList.toggle('is-active-card', on);
-        card.addEventListener('mouseenter', setHover(true));
-        card.addEventListener('mouseleave', setHover(false));
-        card.addEventListener('focus', setHover(true));
-        card.addEventListener('blur', setHover(false));
         card.addEventListener('click', open);
         card.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -291,37 +289,22 @@ document.addEventListener('DOMContentLoaded', () => {
     topButton.className = 'scroll-to-top-button';
     topButton.setAttribute('aria-label', 'Scroll back to top');
     topButton.innerHTML = '&#8593;';
-    Object.assign(topButton.style, {
-        position: 'fixed', bottom: '2rem', right: '2rem', width: '44px', height: '44px',
-        borderRadius: '50%', border: 'none', backgroundColor: '#8B0000', color: '#FFFFFF',
-        fontSize: '1.1rem', cursor: 'pointer', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.14)',
-        opacity: '0', visibility: 'hidden', transform: 'translateY(12px)',
-        transition: 'opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease', zIndex: '999'
-    });
     document.body.appendChild(topButton);
-    topButton.addEventListener('click', () => smoothScrollToTarget('#hero'));
+    topButton.addEventListener('click', () => scrollToTarget($('#hero')));
 
-    const toggleTopButton = () => {
-        const show = window.scrollY > 500;
-        topButton.style.opacity = show ? '1' : '0';
-        topButton.style.visibility = show ? 'visible' : 'hidden';
-        topButton.style.transform = show ? 'translateY(0)' : 'translateY(12px)';
-    };
-
-    /* ===== SHARED SCROLL / RESIZE HANDLING ===== */
     let ticking = false;
+    const onScroll = () => {
+        topButton.classList.toggle('is-shown', window.scrollY > 500);
+        /* The last section can be too short to reach the middle of the screen */
+        if (!navLocked && isAtBottom()) setActive('contact');
+        ticking = false;
+    };
     window.addEventListener('scroll', () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-            toggleTopButton();
-            updateActiveNav();
-            ticking = false;
-        });
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(onScroll);
+        }
     }, { passive: true });
-    window.addEventListener('resize', measureSections);
-
-    measureSections();
-    toggleTopButton();
-    updateActiveNav();
+    onScroll();
+    setActive('hero');
 });
