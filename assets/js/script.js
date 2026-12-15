@@ -1,5 +1,5 @@
 /* PORTFOLIO SCRIPT.JS: Kurt Justin Lacuna
-   Mobile Nav | Active Nav | Demo Reel | Featured Works | Scroll-to-Top
+   Smooth Scroll | Mobile Nav | Theme Toggle | Active Nav | Demo Reel | Featured Works | Scroll-to-Top
    You never need to edit this file to add a project. */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -81,6 +81,110 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     navToggle.addEventListener('click', () => setNav(!navLinks.classList.contains('is-open')));
     $$('.nav-link').forEach((link) => link.addEventListener('click', () => setNav(false)));
+
+    /* ===== THEME (LIGHT / DARK) =====
+       The small script in the <head> of index.html already set data-theme before the page painted
+       (saved choice first, then the system preference, then Light). This part keeps the toggle
+       button in sync, swaps the logo files, saves the visitor's choice, and follows the system
+       setting live as long as the visitor has never picked a theme themselves.
+       The storage key must match the one in index.html.
+
+       LOGOS: only the image file is switched, never recolored. Give any <img> a
+       data-src-dark="path/to/dark-version" attribute and it shows that file in Dark Mode and its
+       original src in Light Mode. An <img> without the attribute is left alone. */
+    const THEME_KEY = 'theme';
+    const htmlElement = document.documentElement;
+    const themeToggle = $('#themeToggle');
+    const systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const themedLogos = $$('img[data-src-dark]');
+    themedLogos.forEach((img) => { img.dataset.srcLight = img.getAttribute('src'); });
+    /* Load the Dark Mode logo files in the background so they are ready the moment the theme changes */
+    themedLogos.forEach((img) => { if (img.dataset.srcDark) new Image().src = img.dataset.srcDark; });
+    const readSavedTheme = () => {
+        try {
+            const saved = localStorage.getItem(THEME_KEY);
+            return saved === 'dark' || saved === 'light' ? saved : null;
+        } catch {
+            return null; /* storage blocked (private mode etc.): theme just won't persist */
+        }
+    };
+
+    /* Swaps a logo file. When animate is true the logo fades out, changes file, then fades back in. */
+    const swapLogo = (img, wanted, animate) => {
+        if (!wanted || img.getAttribute('src') === wanted) return;
+        if (!animate) {
+            img.setAttribute('src', wanted);
+            return;
+        }
+        clearTimeout(img._fadeTimer);
+        /* "important" so the logo fade also plays when the visitor's device has reduced motion turned on */
+        img.style.setProperty('transition', 'opacity 0.18s ease', 'important');
+        img.style.opacity = '0';
+        img._fadeTimer = setTimeout(() => {
+            img.setAttribute('src', wanted);
+            img.style.opacity = '1';
+            setTimeout(() => { img.style.removeProperty('transition'); img.style.opacity = ''; }, 220);
+        }, 180);
+    };
+
+    const applyTheme = (theme, animate = false) => {
+        const isDark = theme === 'dark';
+        htmlElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        themedLogos.forEach((img) => swapLogo(img, isDark ? img.dataset.srcDark : img.dataset.srcLight, animate));
+        if (themeToggle) {
+            themeToggle.setAttribute('aria-pressed', String(isDark));
+            themeToggle.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+        }
+    };
+
+    applyTheme(htmlElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    /* The theme-transition class (see style.css) is only on the page for a moment after a click,
+       so the colors blend smoothly without slowing down hovers or anything else the rest of the time. */
+    let themeTransitionTimer = null;
+    const animateThemeChange = () => {
+        htmlElement.classList.add('theme-transition');
+        clearTimeout(themeTransitionTimer);
+        themeTransitionTimer = setTimeout(() => htmlElement.classList.remove('theme-transition'), 800);
+    };
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const next = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+
+            if (document.startViewTransition) {
+                /* Main animation: the new theme grows as a circle out of the toggle button.
+                   The browser snapshots the page before and after, so every color and the logos change together. */
+                const box = themeToggle.getBoundingClientRect();
+                const x = box.left + box.width / 2;
+                const y = box.top + box.height / 2;
+                const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+                /* the circle itself is animated in style.css (theme-reveal); these three values place and size it */
+                htmlElement.style.setProperty('--tx', `${x}px`);
+                htmlElement.style.setProperty('--ty', `${y}px`);
+                htmlElement.style.setProperty('--tr', `${radius}px`);
+                document.startViewTransition(async () => {
+                    applyTheme(next, false);
+                    /* wait for the swapped logos to be ready so the new snapshot never shows a blank logo */
+                    await Promise.all(themedLogos.map((img) => (img.decode ? img.decode().catch(() => {}) : null)));
+                });
+            } else {
+                /* Fallback: blend the colors and fade the logos */
+                animateThemeChange();
+                applyTheme(next, true);
+            }
+            try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
+        });
+    }
+
+    if (systemDark && systemDark.addEventListener) {
+        systemDark.addEventListener('change', (event) => {
+            if (!readSavedTheme()) {
+                animateThemeChange();
+                applyTheme(event.matches ? 'dark' : 'light', true);
+            }
+        });
+    }
 
     /* ===== ACTIVE NAVIGATION HIGHLIGHT =====
        A nav link covers the section in its href, plus any extra sections listed in
@@ -238,11 +342,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const isShort = card.hasAttribute('data-short-url');
         const custom = card.dataset.thumbnail;
 
-        /* Build the thumbnail box and play button so the HTML stays short */
+        /* Build the thumbnail box and play button so the HTML stays short.
+           The play button holds an inline SVG triangle (styled in style.css), not a text character. */
         const wrapper = document.createElement('div');
         wrapper.className = 'work-thumbnail-wrapper';
         wrapper.dataset.label = project ? project.platform : 'Video';
-        wrapper.innerHTML = `<img class="work-thumbnail" alt="${title.replace(/"/g, '&quot;')} thumbnail" loading="lazy"><span class="work-play-icon" aria-hidden="true">&#9658;</span>`;
+        wrapper.innerHTML = `<img class="work-thumbnail" alt="${title.replace(/"/g, '&quot;')} thumbnail" loading="lazy"><span class="work-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><polygon points="8.5 5 8.5 19 19.5 12"/></svg></span>`;
         card.prepend(wrapper);
 
         const platformElement = $('.work-platform', card);
@@ -281,6 +386,71 @@ document.addEventListener('DOMContentLoaded', () => {
                 open();
             }
         });
+    });
+
+    /* ===== FEATURED WORKS CAROUSELS =====
+       On small screens (see style.css) each works grid becomes a swipeable row. This builds the
+       "1 / 12" counter and the previous/next buttons above each one. On larger screens the
+       controls are hidden and the grids stay as normal grids. */
+    $$('.works-grid').forEach((grid) => {
+        const cards = $$('.work-card', grid);
+        if (!cards.length) return;
+
+        const heading = grid.previousElementSibling;
+        const label = heading && heading.classList.contains('works-subtitle') ? heading.textContent.trim() : 'projects';
+
+        const controls = document.createElement('div');
+        controls.className = 'carousel-controls';
+        controls.innerHTML = `
+            <span class="carousel-count" aria-live="polite"></span>
+            <div class="carousel-buttons">
+                <button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous in ${label}">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="carousel-btn" data-dir="1" aria-label="Next in ${label}">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>`;
+        grid.before(controls);
+
+        const count = $('.carousel-count', controls);
+        const prev = $('[data-dir="-1"]', controls);
+        const next = $('[data-dir="1"]', controls);
+        const padLeft = () => parseFloat(getComputedStyle(grid).paddingLeft) || 0;
+        const offsetOf = (card) => card.offsetLeft - padLeft();
+        const atEnd = () => grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 2;
+
+        const currentIndex = () => {
+            if (atEnd() && grid.scrollWidth > grid.clientWidth + 2) return cards.length - 1;
+            let best = 0;
+            cards.forEach((card, i) => {
+                if (Math.abs(offsetOf(card) - grid.scrollLeft) < Math.abs(offsetOf(cards[best]) - grid.scrollLeft)) best = i;
+            });
+            return best;
+        };
+
+        const update = () => {
+            const index = currentIndex();
+            count.textContent = `${index + 1} / ${cards.length}`;
+            prev.disabled = index <= 0;
+            next.disabled = index >= cards.length - 1;
+        };
+
+        const go = (direction) => {
+            const target = Math.min(Math.max(currentIndex() + direction, 0), cards.length - 1);
+            grid.scrollTo({ left: Math.max(offsetOf(cards[target]), 0), behavior: 'smooth' });
+        };
+        prev.addEventListener('click', () => go(-1));
+        next.addEventListener('click', () => go(1));
+
+        let carouselTicking = false;
+        grid.addEventListener('scroll', () => {
+            if (carouselTicking) return;
+            carouselTicking = true;
+            requestAnimationFrame(() => { update(); carouselTicking = false; });
+        }, { passive: true });
+        window.addEventListener('resize', update);
+        update();
     });
 
     /* ===== SCROLL-TO-TOP BUTTON ===== */
