@@ -1,6 +1,13 @@
 /* =========================================================
    TOKENS & RESET
    Palette comes from the KL logo: paper white, ink black, REC red.
+
+   THEMING
+   Light is the default (":root"). Dark overrides the same tokens under
+   :root[data-theme="dark"], which the head script in index.html sets before first paint.
+     --red      fills: buttons, play button, scroll-to-top
+     --accent   red used as text, icons, dots and outlines (brighter in Dark for contrast)
+   Logos are never recolored: script.js only swaps the image file (data-src-dark).
    ========================================================= */
 :root {
     --paper: #F6F6F4;
@@ -10,12 +17,65 @@
     --line: #DDDDD8;
     --red: #8B0000;
     --red-dark: #5E0000;
+    --accent: #8B0000;
+    --focus: #8B0000;
     --screen: #0E0E0E;
+    --screen-edge: transparent;   /* hairline around the Demo Reel band (Dark only) */
+    --header-bg: rgba(246, 246, 244, 0.88);
+    --thumb-bg: #1a1a1a;
+    --red-touch: rgba(139, 0, 0, 0.88);
+    --contact-chip: #FFFFFF;      /* circle behind the contact icons */
     --font-head: 'Caveat', cursive;
     --font-body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --radius: 10px;
     --pad: clamp(1.25rem, 5vw, 4rem);
     --max: 1200px;
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    --paper: #161616;
+    --card: #202020;
+    --ink: #ECECE8;
+    --muted: #A4A4A0;
+    --line: #303030;
+    /* Red is intentionally NOT overridden here: --red, --red-dark, --accent and --red-touch
+       keep the exact same values as Light Mode. */
+    --focus: #ECECE8;             /* keyboard focus ring, light so it stays visible on dark */
+    --screen: #0B0B0B;
+    --screen-edge: #2C2C2C;
+    --header-bg: rgba(22, 22, 22, 0.88);
+    --thumb-bg: #262626;
+    --contact-chip: #E8E8E4;
+    color-scheme: dark;
+}
+
+/* Theme change animation (browsers with the View Transitions API): the new theme is revealed as a
+   circle growing out of the toggle button. script.js drives the circle; these rules just stop the
+   browser's default cross-fade so the old page stays put underneath. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) {
+    z-index: 2;
+    animation: theme-reveal 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+/* --tx, --ty (circle centre) and --tr (final radius) are set by script.js on the toggle click */
+@keyframes theme-reveal {
+    from { clip-path: circle(0px at var(--tx, 50%) var(--ty, 0px)); }
+    to   { clip-path: circle(var(--tr, 150vmax) at var(--tx, 50%) var(--ty, 0px)); }
+}
+
+/* Fallback for other browsers: script.js adds .theme-transition for ~0.5s after the toggle is clicked
+   (never on page load), so every color eases from one theme to the other. The reduced-motion
+   rule at the bottom of this file turns it off for visitors who ask for less motion. */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    /* !important on purpose: the theme animation plays even when the visitor's device has "reduce motion" on */
+    transition: background-color 0.7s ease, color 0.7s ease, border-color 0.7s ease,
+                fill 0.7s ease, stroke 0.7s ease, box-shadow 0.7s ease !important;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -33,7 +93,7 @@ a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
 button { font: inherit; cursor: pointer; }
 ::selection { background: var(--red); color: #fff; }
-:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 section { padding: clamp(4rem, 9vw, 7rem) var(--pad); }
 section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
@@ -52,7 +112,7 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 }
 .section-title::before {
     content: ''; flex: none; width: 0.3em; height: 0.3em;
-    border-radius: 50%; background: var(--red); margin-top: 0.1em;
+    border-radius: 50%; background: var(--accent); margin-top: 0.1em;
 }
 
 /* Buttons */
@@ -72,7 +132,7 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
    ========================================================= */
 .site-header {
     position: sticky; top: 0; z-index: 1000;
-    background: rgba(246, 246, 244, 0.88);
+    background: var(--header-bg);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
 }
@@ -81,13 +141,27 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
     max-width: var(--max); margin: 0 auto; padding: 0.75rem var(--pad);
 }
 .nav-logo-img { height: 40px; width: auto; }
-.nav-links { display: flex; gap: 2rem; }
+.nav-links { display: flex; gap: 2rem; margin-left: auto; }
 .nav-link {
     font-size: 0.92rem; font-weight: 600; color: var(--muted);
     padding: 0.25rem 0; border-bottom: 2px solid transparent;
     transition: color 0.2s, border-color 0.2s;
 }
-.nav-link:hover, .nav-link.is-active { color: var(--ink); border-color: var(--red); }
+.nav-link:hover, .nav-link.is-active { color: var(--ink); border-color: var(--accent); }
+
+/* Theme toggle: moon in Light, sun in Dark */
+.theme-toggle {
+    display: inline-grid; place-items: center; flex: none;
+    width: 40px; height: 40px; margin-left: 1.5rem;
+    background: transparent; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 50%;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.theme-toggle .icon { width: 20px; height: 20px; }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 
 .nav-toggle {
     display: none; flex-direction: column; justify-content: center; align-items: center;
@@ -115,9 +189,12 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 
 /* =========================================================
-   DEMO REEL: a dark "screening room" band
+   DEMO REEL: a dark "screening room" band (dark in both themes)
    ========================================================= */
-.demo-reel-section { background: var(--screen); color: #fff; }
+.demo-reel-section {
+    background: var(--screen); color: #fff;
+    box-shadow: inset 0 1px 0 var(--screen-edge), inset 0 -1px 0 var(--screen-edge);
+}
 .demo-reel-section > * { max-width: 1000px; }
 .demo-reel-video-wrapper {
     aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
@@ -140,7 +217,7 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 
 .work-thumbnail-wrapper {
     position: relative; aspect-ratio: 16 / 9; overflow: hidden;
-    border-radius: var(--radius); background: #1a1a1a; margin-bottom: 0.45rem;
+    border-radius: var(--radius); background: var(--thumb-bg); margin-bottom: 0.45rem;
 }
 .work-thumbnail { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
 .work-thumbnail[hidden] { display: none; }
@@ -161,11 +238,17 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 .work-card:hover .work-thumbnail-wrapper::after,
 .work-card:focus-visible .work-thumbnail-wrapper::after { opacity: 1; }
 
+/* Play button: red circle with an inline SVG triangle.
+   The triangle's visual centre (centroid) sits on the circle's centre, so it looks centred. */
 .work-play-icon {
     position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
     display: grid; place-items: center; border-radius: 50%;
-    background: var(--red); color: #fff; font-size: 1rem; padding-left: 3px;
+    background: var(--red); color: #fff;
     opacity: 0; transform: scale(0.85); transition: opacity 0.25s, transform 0.25s;
+}
+.work-play-icon svg {
+    display: block; width: 22px; height: 22px;
+    fill: currentColor; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round;
 }
 .work-card:hover .work-play-icon, .work-card:focus-visible .work-play-icon { opacity: 1; transform: none; }
 
@@ -175,8 +258,8 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 }
 .work-info { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
 .software-icon-small { width: 20px; height: 20px; object-fit: contain; border-radius: 4px; }
-.work-category { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--red); font-weight: 600; }
-.work-category::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.work-category { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent); font-weight: 600; }
+.work-category::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .work-meta { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
 
 /* Vertical (9:16) cards */
@@ -202,8 +285,8 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 .about-image-wrapper { aspect-ratio: 5 / 6; border-radius: var(--radius); overflow: hidden; }
 .about-image { width: 100%; height: 100%; object-fit: cover; }
 .about-content { display: flex; flex-direction: column; align-items: flex-start; }
-.about-eyebrow { display: flex; align-items: center; gap: 0.4rem; color: var(--red); font-weight: 600; font-size: 0.9rem; }
-.about-eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.about-eyebrow { display: flex; align-items: center; gap: 0.4rem; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+.about-eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .about-name { font: 700 clamp(3rem, 6vw, 4.5rem)/1 var(--font-head); margin: 0.35rem 0 1rem; }
 .about-bio { font-size: 1.1rem; color: var(--muted); max-width: 38em; margin-bottom: 1.5rem; }
 .about-highlights { width: 100%; border-top: 1px solid var(--line); margin-bottom: 1.75rem; }
@@ -211,7 +294,7 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
     display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 0;
     border-bottom: 1px solid var(--line); font-weight: 600;
 }
-.about-highlight-item .icon { color: var(--red); }
+.about-highlight-item .icon { color: var(--accent); }
 
 /* =========================================================
    SERVICES: hairline grid instead of boxed cards
@@ -222,7 +305,7 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 }
 .service-card { display: flex; flex-direction: column; gap: 1.25rem; padding: 2.25rem 1.5rem; background: var(--paper); transition: background 0.25s; }
 .service-card:hover { background: var(--card); }
-.service-icon { width: 34px; height: 34px; color: var(--red); }
+.service-icon { width: 34px; height: 34px; color: var(--accent); }
 .service-title { font: 700 1.7rem/1.1 var(--font-head); }
 
 /* =========================================================
@@ -244,11 +327,11 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 .contact-item { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
 .contact-icon-img {
     width: 40px; height: 40px; padding: 10px; object-fit: contain; flex: none;
-    border-radius: 50%; background: var(--card); border: 1px solid var(--line);
+    border-radius: 50%; background: var(--contact-chip); border: 1px solid var(--line);
 }
 .contact-link { flex: 1; font-weight: 600; font-size: 1.05rem; transition: color 0.2s; }
 .contact-link::after { content: ''; position: absolute; inset: 0; } /* whole row is clickable */
-.contact-item:hover .contact-link { color: var(--red); }
+.contact-item:hover .contact-link { color: var(--accent); }
 .contact-branding-logo { width: 100%; max-width: 440px; margin: 0 auto; height: auto; }
 
 /* =========================================================
@@ -274,6 +357,13 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 /* =========================================================
    RESPONSIVE
    ========================================================= */
+/* Narrow desktops / tablets: keep six links plus the toggle on one line */
+@media (min-width: 769px) and (max-width: 1000px) {
+    .nav-links { gap: 1.1rem; }
+    .nav-link { font-size: 0.86rem; }
+    .theme-toggle { margin-left: 1rem; }
+}
+
 @media (max-width: 900px) {
     .about-grid, .contact-grid { grid-template-columns: 1fr; }
     .about-image-wrapper { max-width: 340px; }
@@ -283,6 +373,8 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
 
 @media (max-width: 768px) {
     .nav-toggle { display: flex; }
+    /* Mobile bar: logo on the left, theme toggle and hamburger together on the right */
+    .theme-toggle { width: 44px; height: 44px; margin-left: auto; margin-right: 0.25rem; }
     .nav-links {
         position: absolute; top: 100%; left: 0; width: 100%;
         flex-direction: column; align-items: center; gap: 1.25rem;
@@ -305,8 +397,50 @@ section > * { max-width: var(--max); margin-left: auto; margin-right: auto; }
     .site-footer { flex-direction: column; text-align: center; }
 }
 
+/* Phones / small screens: each Featured Works grid becomes a swipeable carousel.
+   script.js adds the counter and arrow buttons (.carousel-controls) above each one. */
+.carousel-controls { display: none; }
+
+@media (max-width: 768px) {
+    .works-subtitle { margin-bottom: 0.9rem; }
+
+    .carousel-controls {
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        margin-bottom: 0.9rem;
+    }
+    .carousel-count { font-size: 0.85rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .carousel-buttons { display: flex; gap: 0.6rem; }
+    .carousel-btn {
+        display: inline-grid; place-items: center; width: 44px; height: 44px;
+        background: transparent; color: var(--ink);
+        border: 1px solid var(--line); border-radius: 50%;
+        transition: color 0.2s, border-color 0.2s, opacity 0.2s;
+    }
+    .carousel-btn:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+    .carousel-btn:disabled { opacity: 0.35; cursor: default; }
+    .carousel-btn .icon { width: 20px; height: 20px; }
+
+    /* The track: a single horizontal row that snaps card by card. It bleeds to the screen edges
+       so the next card peeks in from the right, hinting that the row can be swiped. */
+    .works-grid {
+        position: relative;
+        display: flex; gap: 1rem;
+        overflow-x: auto; overflow-y: hidden;
+        scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1);
+        max-width: none;
+        padding: 0.25rem var(--pad);
+        scroll-padding-left: var(--pad);
+    }
+    .works-grid::-webkit-scrollbar { display: none; }
+    .works-grid > .work-card { flex: 0 0 82%; scroll-snap-align: start; }
+    .shorts-grid > .work-card { flex: 0 0 52%; }
+}
+
 @media (hover: none) {
-    .work-play-icon { opacity: 1; transform: none; width: 44px; height: 44px; margin: -22px 0 0 -22px; background: rgba(139, 0, 0, 0.88); }
+    .work-play-icon { opacity: 1; transform: none; width: 44px; height: 44px; margin: -22px 0 0 -22px; background: var(--red-touch); }
+    .work-play-icon svg { width: 18px; height: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
